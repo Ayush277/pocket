@@ -5,7 +5,8 @@ export const tagline = "Everything you need, in your pocket.";
 export const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 /** A file from public/, wherever the site is mounted. */
 export const asset = (path: string) => `${base}${path}`;
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ayush277.github.io/pocket";
+const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (vercel ? `https://${vercel}` : "http://localhost:3211");
 
 export const repoUrl = "https://github.com/Ayush277/pocket";
 export const contact: { label: string; href: string; detail: string }[] = [

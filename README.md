@@ -2,8 +2,6 @@
 
 Everything you need, in your pocket. 198 tools for PDFs, images, video, audio, data, text and more that run in your browser. Your files are not uploaded.
 
-Live: https://ayush277.github.io/pocket/
-
 ## Run
 
 ```bash
@@ -28,12 +26,12 @@ npm start
 
 ## Deploy
 
-Pushing to `main` publishes to GitHub Pages through [`.github/workflows/pages.yml`](.github/workflows/pages.yml). To host elsewhere, build with:
+Not deployed yet. The plan is Vercel: import this repository there. [`vercel.json`](vercel.json) sets the build command and the `out/` folder; this has not been tried on Vercel yet.
 
 | Variable | Meaning |
 |---|---|
-| `NEXT_PUBLIC_BASE_PATH` | Path the site lives under, such as `/pocket`. Empty at a domain root |
-| `NEXT_PUBLIC_SITE_URL` | Full public address, used in the sitemap |
+| `NEXT_PUBLIC_SITE_URL` | Full public address, used in the sitemap. On Vercel it defaults to the production domain |
+| `NEXT_PUBLIC_BASE_PATH` | Only if the site lives under a path, such as `/pocket`. Leave unset on Vercel |
 
 ## What is inside
 
