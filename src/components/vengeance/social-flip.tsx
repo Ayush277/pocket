@@ -2,10 +2,10 @@
 import { contact } from "@/lib/site";
 import { BrandIcon } from "../icons";
 
-export function SocialLinks({ className = "justify-center" }: { className?: string }) {
+export function SocialLinks({ className = "justify-center", hide = [] }: { className?: string; hide?: string[] }) {
   return (
     <ul className={`flex flex-wrap gap-3 ${className}`}>
-      {contact.map((c, i) => (
+      {contact.filter((c) => !hide.includes(c.label)).map((c, i) => (
         <li key={c.href} className="pop" style={{ "--i": i } as React.CSSProperties}>
           <a href={c.href} target="_blank" rel="noreferrer me" aria-label={c.label} title={c.label} className="vg-flip block size-12">
             <span className="vg-flip-inner">

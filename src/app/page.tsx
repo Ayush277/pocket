@@ -49,7 +49,7 @@ export default function Home() {
       <section className="mt-12"><OpenSource /></section>
       <div className="mt-14"><ElasticDivider /></div>
       <footer className="flex flex-col items-center gap-6 py-8 text-center text-sm text-muted-foreground">
-        <SocialLinks />
+        <SocialLinks hide={["LeetCode", "Instagram"]} />
         <Support />
         <p>Sponsor slots · <T k="upcoming" /></p>
         <p>Nothing you open leaves your device. Made by <a className="underline" href={contact[0].href} target="_blank" rel="noreferrer">Ayush Kumar</a> · Open source under the <a className="underline" href={`${repoUrl}/blob/main/LICENSE`} target="_blank" rel="noreferrer">MIT licence</a></p>
