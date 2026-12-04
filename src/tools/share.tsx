@@ -13,6 +13,7 @@ import { baseName, download, formatBytes, textBlob, type Output } from "@/lib/fi
 import { openForReading, renderPage } from "@/lib/pdf";
 import { remember } from "@/lib/recent";
 import { reviewPage } from "@/lib/review";
+import { loadSecret, saveSecret, secrets } from "@/lib/vault";
 
 const CHUNK = 16 * 1024;
 const MAX = 1024 * 1024 * 1024;
@@ -96,7 +97,7 @@ function FileShare() {
 type Stroke = { id: string; color: string; width: number; points: [number, number][] };
 const W = 1600;
 const H = 1000;
-const storageKey = "pocket:whiteboard";
+const storageKey = secrets.whiteboard;
 
 /** Accepts only well formed strokes from the other side. */
 const valid = (s: any): s is Stroke => s && typeof s.id === "string" && /^#[0-9a-f]{6}$/i.test(s.color) && s.width > 0 && s.width < 100 && Array.isArray(s.points) && s.points.length < 5000 && s.points.every((p: any) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
@@ -130,18 +131,16 @@ function Whiteboard() {
   }, []);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-      if (Array.isArray(saved)) setStrokes(saved.filter(valid));
-    } catch {}
-    setLoaded(true);
+    loadSecret<Stroke[]>(storageKey).then((saved) => {
+      // Strokes drawn or received while the saved board was being decrypted stay on top of it.
+      if (Array.isArray(saved)) setStrokes((now) => [...saved.filter(valid).filter((s) => !now.some((n) => n.id === s.id)), ...now]);
+      setLoaded(true);
+    });
   }, []);
   useEffect(() => {
     paint(strokes);
     if (!loaded) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(strokes));
-    } catch {}
+    saveSecret(storageKey, strokes).catch(() => {});
   }, [strokes, loaded, paint]);
 
   const send = (message: unknown) => {
@@ -193,7 +192,7 @@ function Whiteboard() {
         onPointerMove={(e) => { if (!draft.current) return; draft.current.points.push(at(e)); if (draft.current.points.length > 1500) finish(); paint(latest.current); }}
         onPointerUp={finish}
         onPointerCancel={finish} />
-      <p className="text-sm text-muted-foreground">The board is saved in this browser. Connect to draw together.</p>
+      <p className="text-sm text-muted-foreground">The board is saved, encrypted, in this browser. Connect to draw together.</p>
     </div>
   );
 }
