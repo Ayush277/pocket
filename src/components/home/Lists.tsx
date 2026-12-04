@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Empty, ToolGrid } from "@/components/ui";
 import { hold } from "@/lib/bus";
 import { formatBytes } from "@/lib/files";
-import { listRecent, recentEvent, type Recent } from "@/lib/recent";
+import { listRecent, openCopy, recentEvent, type Recent } from "@/lib/recent";
 import { useStore } from "@/lib/store";
 import { getTool, type Tool } from "@/registry/tools";
 
@@ -33,8 +33,9 @@ export function RecentFiles({ limit = 100 }: { limit?: number }) {
           <button
             type="button"
             className="card flex w-full items-center gap-3 p-3 text-left"
-            onClick={() => {
-              if (r.copy) hold([new File([r.copy], r.name, { type: r.type })]);
+            onClick={async () => {
+              const file = r.hasCopy ? await openCopy(r) : undefined;
+              if (file) hold([file]);
               router.push(`/tools/${r.tool}/`);
             }}
           >
@@ -42,7 +43,7 @@ export function RecentFiles({ limit = 100 }: { limit?: number }) {
             <span className="min-w-0">
               <span className="block truncate font-semibold">{r.name}</span>
               <span className="block text-sm text-muted-foreground">
-                {formatBytes(r.size)} · {getTool(r.tool)?.name} · {r.copy ? "reopens in one click" : "choose the file again"}
+                {formatBytes(r.size)} · {getTool(r.tool)?.name} · {r.hasCopy ? "reopens in one click" : "choose the file again"}
               </span>
             </span>
           </button>

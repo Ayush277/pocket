@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { languages, useT, type Key } from "@/lib/i18n";
+import { sealOldData } from "@/lib/recent";
 import { repoUrl } from "@/lib/site";
 import { update, useStore } from "@/lib/store";
 import { categories, getCategory } from "@/registry/categories";
@@ -39,6 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { collapsed, language } = useStore();
   const t = useT();
   useEffect(() => void (document.documentElement.lang = language), [language]);
+  useEffect(() => void sealOldData(), []);
 
   const [, first = "", second = ""] = path.split("/");
   const tool = first === "tools" ? getTool(second) : undefined;
@@ -104,8 +106,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-background/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-          <Link href="/" aria-label="Pocket home" className="shrink-0 lg:hidden"><Logo compact /></Link>
-          <p key={title} className="slide-in min-w-0 flex-1 truncate text-sm font-medium">{title}</p>
+          <Link href="/" aria-label="Pocket home" className="shrink-0 lg:hidden"><Logo compact={path !== "/"} /></Link>
+          <p key={title} className={`slide-in min-w-0 flex-1 truncate text-sm font-medium ${path === "/" ? "max-lg:sr-only max-lg:!flex-none" : ""}`}>{title}</p>
+          {path === "/" && <span aria-hidden className="flex-1 lg:hidden" />}
           <p className="eyebrow hidden xl:block">⌘K search · ⌘O open · ⌘V paste</p>
           <span className="hidden items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium sm:flex"><span className="size-1.5 rounded-full bg-ok" /> {t("local")}</span>
           <select aria-label={t("language")} value={language} onChange={(e) => update(() => ({ language: e.target.value }))} className="input !w-auto !rounded-full !py-1.5 !text-xs max-sm:!hidden">

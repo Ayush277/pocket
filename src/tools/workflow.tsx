@@ -8,6 +8,7 @@ import { Busy, Controls, defaults, type Spec, type Values } from "@/components/t
 import { errorText, Field, Outputs } from "@/components/tool/ui";
 import { accepts, type Output, plural } from "@/lib/files";
 import { remember } from "@/lib/recent";
+import { loadSecret, saveSecret, secrets } from "@/lib/vault";
 import { getTool } from "@/registry/tools";
 import type { SpecTool } from "./define";
 
@@ -25,7 +26,7 @@ async function loadSpecs() {
 }
 
 type Step = { key: number; slug: string; values: Values };
-const storageKey = "pocket:workflow";
+const storageKey = secrets.workflow;
 
 function Workflow() {
   const [specs, setSpecs] = useState<Map<string, Spec>>();
@@ -36,12 +37,10 @@ function Workflow() {
   const [result, setResult] = useState<Output[]>();
 
   useEffect(() => {
-    loadSpecs().then((loaded) => {
+    loadSpecs().then(async (loaded) => {
+      const saved = await loadSecret<Step[]>(storageKey);
+      if (Array.isArray(saved)) setSteps(saved.filter((s) => loaded.has(s.slug)).map((s) => ({ ...s, values: { ...defaults(loaded.get(s.slug)!.fields), ...s.values } })));
       setSpecs(loaded);
-      try {
-        const saved: Step[] = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-        setSteps(saved.filter((s) => loaded.has(s.slug)).map((s) => ({ ...s, values: { ...defaults(loaded.get(s.slug)!.fields), ...s.values } })));
-      } catch {}
     }).catch((e) => setError(errorText(e)));
   }, []);
 
@@ -49,9 +48,7 @@ function Workflow() {
     setSteps(list);
     setResult(undefined);
     // Passwords are never written to storage.
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(list.map((s) => ({ ...s, values: Object.fromEntries(Object.entries(s.values).filter(([k]) => !specs!.get(s.slug)?.fields?.some((f) => f.key === k && f.type === "password"))) }))));
-    } catch {}
+    saveSecret(storageKey, list.map((s) => ({ ...s, values: Object.fromEntries(Object.entries(s.values).filter(([k]) => !specs!.get(s.slug)?.fields?.some((f) => f.key === k && f.type === "password"))) }))).catch(() => {});
   };
 
   async function run() {

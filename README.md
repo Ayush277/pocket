@@ -2,6 +2,12 @@
 
 Everything you need, in your pocket. 198 tools for PDFs, images, video, audio, data, text and more that run in your browser. Your files are not uploaded.
 
+## Privacy by design
+
+- Tools run in your browser. Pocket has no server that receives files.
+- Recent files, kept copies, saved workflows and the whiteboard are encrypted with AES-256-GCM before they are stored, using a non-exportable key made on your device. This protects the data at rest, not an unlocked browser. Downloaded results are ordinary files.
+- A content security policy (in `vercel.json`, repeated in each page) blocks connections to other sites. Hugging Face is the one exception, for AI model downloads. If you host elsewhere, send the same headers so background workers are covered too.
+
 ## Open source
 
 Pocket is free and open to everyone under the [MIT licence](LICENSE). Use it, fork it, send ideas.

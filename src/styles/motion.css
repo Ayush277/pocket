@@ -110,4 +110,11 @@ html[data-motion="off"] .vg-beam, html[data-motion="off"] .burst i { display: no
 @keyframes aurora { to { transform: translate3d(6%, 8%, 0) scale(1.12); } }
 
 .wordmark { width: 100%; font-size: clamp(4rem, 22vw, 13rem); font-weight: 700; line-height: .9; letter-spacing: -.05em; user-select: none;
-  color: transparent; background: linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 22%, transparent), transparent 95%); background-clip: text; }
+  color: transparent; background: linear-gradient(to bottom, color-mix(in oklab, #f4622e 70%, transparent), color-mix(in oklab, #d93a6a 8%, transparent) 95%); background-clip: text; }
+
+/* Logo */
+.mark { border-radius: 28%; background: linear-gradient(135deg, #ffb23e 0%, #f4622e 52%, #d93a6a 100%);
+  box-shadow: 0 6px 16px -6px rgb(244 98 46 / .65), inset 0 1px 0 rgb(255 255 255 / .35); }
+.mark-page { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.logo:hover .mark-page { transform: translateY(-4px); }
+.logo-name { color: transparent; background: linear-gradient(100deg, var(--foreground) 45%, #f4622e 78%, #d93a6a); background-clip: text; padding-right: .04em; }

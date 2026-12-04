@@ -8,6 +8,7 @@ import { HoldToConfirmButton } from "./relic/hold-to-confirm-button";
 import { StretchSwitch } from "./relic/stretch-switch";
 import { languages } from "@/lib/i18n";
 import { ThemePicker } from "./shell/ThemeControls";
+import { eraseVault } from "@/lib/vault";
 import { Section } from "./ui";
 
 function Toggle({ label, help, on, set }: { label: string; help: string; on: boolean; set: (v: boolean) => void }) {
@@ -30,6 +31,7 @@ export function LocalData() {
   }, []);
   async function erase() {
     await clearRecent().catch(() => {});
+    await eraseVault().catch(() => {});
     localStorage.clear();
     location.reload();
   }
@@ -54,8 +56,8 @@ export function SettingsPanel() {
       </Section>
       <Section title="Files">
         <div className="space-y-3">
-          <Toggle label="Remember recent files" help="Names, sizes and small thumbnails." on={s.rememberFiles} set={(v) => update(() => ({ rememberFiles: v }))} />
-          <Toggle label="Keep copies of recent files" help={`Files up to ${formatBytes(copyLimit)} are stored in this browser so they reopen in one click.`} on={s.keepCopies} set={(v) => { update(() => ({ keepCopies: v })); if (!v) dropCopies(); }} />
+          <Toggle label="Remember recent files" help="Names, sizes and small thumbnails, encrypted on this device." on={s.rememberFiles} set={(v) => update(() => ({ rememberFiles: v }))} />
+          <Toggle label="Keep copies of recent files" help={`Files up to ${formatBytes(copyLimit)} are stored encrypted in this browser so they reopen in one click.`} on={s.keepCopies} set={(v) => { update(() => ({ keepCopies: v })); if (!v) dropCopies(); }} />
           <button type="button" className="btn" onClick={() => clearRecent()}>Clear recent files</button>
         </div>
       </Section>
