@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { AppShell } from "@/components/shell/AppShell";
 import { base, siteName, siteUrl, tagline } from "@/lib/site";
@@ -13,8 +13,16 @@ export const metadata: Metadata = {
   title: { default: `${siteName}: ${tagline}`, template: `%s | ${siteName}` },
   description: "Browser tools for PDFs, images, video, audio, data and text. Files are processed on your own device.",
   manifest: `${base}/manifest.webmanifest`,
-  icons: { icon: `${base}/icon.svg` },
+  icons: { icon: `${base}/icon.svg`, apple: `${base}/icon-180.png` },
+  appleWebApp: { capable: true, title: siteName, statusBarStyle: "default" },
   openGraph: { title: siteName, description: tagline, siteName },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

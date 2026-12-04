@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { deliver } from "@/lib/bus";
@@ -72,7 +72,7 @@ export function Commands() {
       ref={dialog}
       aria-label="Search tools"
       onClick={(e) => e.target === dialog.current && dialog.current?.close()}
-      className="card mx-auto mt-[10vh] w-[min(36rem,calc(100%-2rem))] bg-card p-0 text-foreground backdrop:bg-black/60"
+      className="card page-enter mx-auto mt-3 w-[min(36rem,calc(100%-1.5rem))] bg-card p-0 text-foreground shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm sm:mt-[10vh]"
     >
       <div className="flex items-center gap-2 border-b border-border px-4">
         <Search className="size-4" aria-hidden />
@@ -95,8 +95,9 @@ export function Commands() {
           }}
           className="w-full bg-transparent py-4 outline-none"
         />
+        <button type="button" onClick={() => dialog.current?.close()} aria-label="Close search" className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground"><X className="size-5" /></button>
       </div>
-      <ul className="max-h-[50vh] overflow-y-auto p-2">
+      <ul data-lenis-prevent className="max-h-[55dvh] overflow-y-auto overscroll-contain p-2">
         {shown.map((t, i) => (
           <li key={t.slug}>
             <button
@@ -104,7 +105,7 @@ export function Commands() {
               onMouseEnter={() => setActive(i)}
               onClick={() => go(t)}
               aria-current={i === active}
-              className={`flex w-full justify-between gap-3 rounded-md px-3 py-2 text-left ${i === active ? "bg-foreground text-background" : ""}`}
+              className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left ${i === active ? "bg-foreground text-background" : ""}`}
             >
               <span className="font-semibold">{t.name}</span>
               <span className="text-xs uppercase opacity-70">{t.category}</span>

@@ -12,4 +12,8 @@ export const repoUrl = "https://github.com/Ayush277/pocket";
 export const contact: { label: string; href: string; detail: string }[] = [
   { label: "Portfolio", href: "https://ayushkdev.vercel.app/", detail: "ayushkdev.vercel.app" },
   { label: "GitHub", href: "https://github.com/Ayush277", detail: "github.com/Ayush277" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/ayushkumar277", detail: "linkedin.com/in/ayushkumar277" },
+  { label: "LeetCode", href: "https://leetcode.com/u/Happy277/", detail: "leetcode.com/u/Happy277" },
+  { label: "Instagram", href: "https://www.instagram.com/ayushkr.27/", detail: "instagram.com/ayushkr.27" },
 ];
+export const contributingUrl = `${repoUrl}/blob/main/CONTRIBUTING.md`;

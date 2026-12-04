@@ -9,11 +9,15 @@ export type State = {
   keepCopies: boolean;
   collapsed: boolean;
   language: string;
+  /** Animations and smooth scrolling. */
+  motion: boolean;
+  /** The animated step-by-step helper on tool pages. */
+  guide: boolean;
 };
 
 const key = "pocket:state";
 const event = "pocket:state";
-const initial: State = { favorites: [], history: [], rememberFiles: true, keepCopies: false, collapsed: false, language: "en" };
+const initial: State = { favorites: [], history: [], rememberFiles: true, keepCopies: false, collapsed: false, language: "en", motion: true, guide: true };
 
 let cacheRaw: string | null = null;
 let cache = initial;

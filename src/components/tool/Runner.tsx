@@ -87,11 +87,11 @@ export function Busy({ status }: { status: string }) {
   const percent = /(\d+)%/.exec(status);
   const value = count ? (Number(count[1]) / Number(count[2])) * 100 : percent ? Number(percent[1]) : undefined;
   return (
-    <div className="flex items-center gap-3">
+    <div data-busy className="pop flex items-center gap-3">
       <span className="uv-spinner" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-muted-foreground">{status}</p>
-        {value !== undefined && <PerforationProgress className="mt-2" value={value} label="Progress" />}
+        {value !== undefined ? <PerforationProgress className="mt-2" value={value} label="Progress" /> : <div aria-hidden className="busy-bar mt-2" />}
       </div>
     </div>
   );
@@ -164,7 +164,7 @@ export function Runner({ spec }: { spec: Spec }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-chosen={spec.files ? files.length : undefined}>
       {spec.files && (
         <DropZone
           kinds={spec.files.kinds}
@@ -177,7 +177,7 @@ export function Runner({ spec }: { spec: Spec }) {
       {files.length > 0 && (
         <ol className="space-y-2" aria-label="Chosen files">
           {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="card flex items-center gap-2 p-3">
+            <li key={`${f.name}-${i}`} className="card pop flex items-center gap-2 p-3" style={{ "--i": i } as React.CSSProperties}>
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
               <span className="text-sm text-muted-foreground">{formatBytes(f.size)}</span>
               {spec.files?.multiple && (
@@ -203,7 +203,7 @@ export function Runner({ spec }: { spec: Spec }) {
       )}
       {spec.fields && <Controls fields={spec.fields} values={values} onChange={(v) => { setValues(v); if (!spec.live) reset(); }} />}
       {!spec.live && (
-        <button type="button" data-run className={shimmerButtonVariants({ size: "lg" })} disabled={!ready || busy} onClick={execute}>
+        <button type="button" data-run className={`${shimmerButtonVariants({ size: "lg" })} max-sm:!w-full`} disabled={!ready || busy} onClick={execute}>
           {busy ? t("working") : (spec.action ?? t("run"))}
         </button>
       )}
