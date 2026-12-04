@@ -24,6 +24,7 @@ export function DropZone({
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState("");
+  const [picked, setPicked] = useState(false);
   const take = useRef<(files: File[]) => boolean>(() => false);
 
   take.current = (files) => {
@@ -33,6 +34,7 @@ export function DropZone({
       return false;
     }
     setError("");
+    setPicked(true);
     onPick(multiple ? ok : ok.slice(0, 1));
     return true;
   };
@@ -41,6 +43,7 @@ export function DropZone({
 
   return (
     <div
+      data-picked={picked || undefined}
       onDragOver={(e) => {
         e.preventDefault();
         setOver(true);
@@ -51,12 +54,12 @@ export function DropZone({
         setOver(false);
         take.current([...e.dataTransfer.files]);
       }}
-      className={`card border-dashed text-center transition-colors ${compact ? "p-4" : "p-10"} ${over ? "!border-ring bg-accent" : ""}`}
+      className={`card border-dashed text-center transition duration-300 ${compact ? "p-4" : "px-5 py-8 sm:p-10"} ${over ? "scale-[1.02] !border-ring bg-accent" : ""}`}
     >
-      {!compact && <span className="mx-auto mb-4 grid size-12 place-items-center rounded-xl border bg-muted/50"><Upload className="size-5" aria-hidden /></span>}
+      {!compact && <span className={`mx-auto mb-4 grid size-12 place-items-center rounded-xl border bg-muted/50 ${over ? "scale-125 text-brand transition" : "float"}`}><Upload className="size-5" aria-hidden /></span>}
       <p className={compact ? "font-medium" : "text-2xl font-semibold tracking-tight"}>{title}</p>
       {hint && <p className="mt-1 text-sm opacity-70">{hint}</p>}
-      <button type="button" className="btn btn-primary mt-4" onClick={() => input.current?.click()}>
+      <button type="button" data-guide="pick" className={`btn btn-primary mt-4 ${compact ? "" : "!min-h-12 !px-7 max-sm:w-full"}`} onClick={() => input.current?.click()}>
         <T k={multiple ? "chooseMany" : "choose"} />
       </button>
       <p className="eyebrow mt-3"><T k="dropNote" /></p>

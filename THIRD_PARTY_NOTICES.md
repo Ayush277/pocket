@@ -2,6 +2,7 @@
 
 ## Interface
 
+- **Vengeance UI** components in `src/components/vengeance/`, adapted (smooth scroll, border beam, stats counter, interactive hover button, highlight grid, social flip), plus the idea of a glass dock. MIT, © 2025-2026 Ashutoshx7. https://www.vengeanceui.com — licence in `licenses/vengeance-ui-MIT.txt`.
 - **Relic UI** components in `src/components/relic/`. MIT, © 2026 Shubham Tambe. https://relic-ui.vercel.app — licence in `licenses/relic-ui-MIT.txt`.
 - **Uiverse.io** elements in `src/styles/uiverse.css`: dot spinner by AHMED-MIT, support button by LilaRest, gradient glow by Aryan-81. MIT, © 2023 Uiverse.io. https://uiverse.io
 
@@ -29,6 +30,7 @@
 | idb-keyval | 6.3.0 | Apache-2.0 |
 | imagetracerjs | 1.2.6 | Unlicense |
 | katex | 0.19.1 | MIT |
+| lenis | 1.3.30 | MIT |
 | lucide-react | 1.87.0 | ISC |
 | mammoth | 1.13.0 | BSD-2-Clause |
 | marked | 18.4.0 | MIT |

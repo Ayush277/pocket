@@ -2,6 +2,8 @@
   "name": "pocket",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "repository": "github:Ayush277/pocket",
   "scripts": {
     "assets": "node scripts/copy-assets.mjs",
     "predev": "npm run assets",
@@ -28,6 +30,7 @@
     "idb-keyval": "^6.3.0",
     "imagetracerjs": "^1.2.6",
     "katex": "^0.19.1",
+    "lenis": "^1.3.30",
     "lucide-react": "^1.87.0",
     "mammoth": "^1.13.0",
     "marked": "^18.4.0",

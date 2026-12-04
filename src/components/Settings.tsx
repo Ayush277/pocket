@@ -61,6 +61,8 @@ export function SettingsPanel() {
       </Section>
       <Section title="Interface">
         <div className="space-y-3">
+          <Toggle label="Animations and smooth scrolling" help="Turn off for a calmer, simpler screen." on={s.motion} set={(v) => update(() => ({ motion: v }))} />
+          <Toggle label="Step-by-step guide" help="Shows what to do next on every tool, with animation." on={s.guide} set={(v) => update(() => ({ guide: v }))} />
           <Toggle label="Collapse sidebar" help="Show icons only on wide screens." on={s.collapsed} set={(v) => update(() => ({ collapsed: v }))} />
           <button type="button" className="btn" onClick={() => update(() => ({ history: [] }))}>Clear tool history</button>
         </div>

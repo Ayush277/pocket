@@ -2,6 +2,12 @@
 
 Everything you need, in your pocket. 198 tools for PDFs, images, video, audio, data, text and more that run in your browser. Your files are not uploaded.
 
+## Open source
+
+Pocket is free and open to everyone under the [MIT licence](LICENSE). Use it, fork it, send ideas.
+
+**Pull requests are merged only when they enhance Pocket.** Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 ## Run
 
 ```bash
@@ -26,7 +32,7 @@ npm start
 
 ## Deploy
 
-Not deployed yet. The plan is Vercel: import this repository there. [`vercel.json`](vercel.json) sets the build command and the `out/` folder; this has not been tried on Vercel yet.
+Hosted on Vercel from this repository: pushes to `main` update the site, and other branches get preview builds. [`vercel.json`](vercel.json) sets the build command and the `out/` folder.
 
 | Variable | Meaning |
 |---|---|
@@ -36,6 +42,8 @@ Not deployed yet. The plan is Vercel: import this repository there. [`vercel.jso
 ## What is inside
 
 14 categories: PDF, Images, Video, Audio, Data, Developer, Text, Design, Files, Utilities, Business, Social, Security and Career. Plus search, favorites, recent files, workflows, themes, three interface languages and offline use.
+
+Made for phones first: a thumb-reach dock, a swipeable tool menu, and an animated guide on every tool that shows the next step. Animations and the guide can be switched off in Settings.
 
 ## Limits
 
@@ -55,12 +63,15 @@ Not deployed yet. The plan is Vercel: import this repository there. [`vercel.jso
 
 ## Credits
 
-- Interface components from [Relic UI](https://relic-ui.vercel.app) and [Uiverse.io](https://uiverse.io)
+- Interface components from [Vengeance UI](https://www.vengeanceui.com), [Relic UI](https://relic-ui.vercel.app) and [Uiverse.io](https://uiverse.io)
 - Ideas from [JellyKit](https://jellykit.site/) by Abhinav Jha and [HellYeah](https://hellyeahpdf.vercel.app/dashboard) ([source](https://github.com/Ashutoshx7/hellyeahpdf)). Code, copy and branding here are our own.
 
 Licences for third party code, fonts and models are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contact
 
-- https://ayushkdev.vercel.app/
-- https://github.com/Ayush277
+- Portfolio: https://ayushkdev.vercel.app/
+- GitHub: https://github.com/Ayush277
+- LinkedIn: https://www.linkedin.com/in/ayushkumar277
+- LeetCode: https://leetcode.com/u/Happy277/
+- Instagram: https://www.instagram.com/ayushkr.27/

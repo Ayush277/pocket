@@ -250,7 +250,8 @@ Status (5 December 2026): all six phases are built. The name is Pocket, the UI u
 - [x] Languages: English, Hindi, Spanish (interface only)
 - [ ] Custom domain
 - [ ] Donation link (shown as "Upcoming")
-- [ ] Project licence
+- [x] Project licence: MIT
+- [x] Phone-first layout, motion and tool guide
 - [ ] Translated tool names and descriptions
 - [ ] OCR languages other than English
 - [ ] Testing in Safari and Firefox
