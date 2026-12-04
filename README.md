@@ -1,0 +1,68 @@
+# Pocket
+
+Everything you need, in your pocket. 198 tools for PDFs, images, video, audio, data, text and more that run in your browser. Your files are not uploaded.
+
+Live: https://ayush277.github.io/pocket/
+
+## Run
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+For the production build, which includes offline support:
+
+```bash
+npm run build
+```
+
+```bash
+npm start
+```
+
+`npm run build` writes a static site to `out/`; `npm start` serves it at http://localhost:3211.
+
+## Deploy
+
+Pushing to `main` publishes to GitHub Pages through [`.github/workflows/pages.yml`](.github/workflows/pages.yml). To host elsewhere, build with:
+
+| Variable | Meaning |
+|---|---|
+| `NEXT_PUBLIC_BASE_PATH` | Path the site lives under, such as `/pocket`. Empty at a domain root |
+| `NEXT_PUBLIC_SITE_URL` | Full public address, used in the sitemap |
+
+## What is inside
+
+14 categories: PDF, Images, Video, Audio, Data, Developer, Text, Design, Files, Utilities, Business, Social, Security and Career. Plus search, favorites, recent files, workflows, themes, three interface languages and offline use.
+
+## Limits
+
+- Tool names and descriptions are in English; only the main interface is translated (English, Hindi, Spanish).
+- AI tools download their model from Hugging Face on first use.
+- OCR reads English only.
+- PDF compression and some conversions redraw pages, so text may stop being selectable. Each tool says so.
+- Office conversions keep text and tables, not the exact layout.
+- Video and audio tools need a browser with WebCodecs. Large files can run out of memory.
+- Peer-to-peer tools exchange a connection code by hand, and may fail on strict networks.
+- Donations and sponsor slots are marked "Upcoming".
+
+## Adding a tool
+
+1. Add it to `src/registry/tools.ts`.
+2. Add its component to the category file in `src/tools/` (many need only a `define({...})` entry).
+
+## Credits
+
+- Interface components from [Relic UI](https://relic-ui.vercel.app) and [Uiverse.io](https://uiverse.io)
+- Ideas from [JellyKit](https://jellykit.site/) by Abhinav Jha and [HellYeah](https://hellyeahpdf.vercel.app/dashboard) ([source](https://github.com/Ashutoshx7/hellyeahpdf)). Code, copy and branding here are our own.
+
+Licences for third party code, fonts and models are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Contact
+
+- https://ayushkdev.vercel.app/
+- https://github.com/Ayush277

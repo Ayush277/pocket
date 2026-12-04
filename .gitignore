@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+public/pdfjs/
+public/vendor/
+.claude/
+AGENTS.md
+.env*

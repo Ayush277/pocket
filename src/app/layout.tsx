@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import { AppShell } from "@/components/shell/AppShell";
+import { base, siteName, siteUrl, tagline } from "@/lib/site";
+import { themeScript } from "@/lib/theme";
+import "./globals.css";
+
+const geist = localFont({ src: "./geist.woff2", variable: "--font-geist", weight: "100 900" });
+const serif = localFont({ src: "./serif.woff2", variable: "--font-serif-italic", style: "italic" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(`${siteUrl}/`),
+  title: { default: `${siteName}: ${tagline}`, template: `%s | ${siteName}` },
+  description: "Browser tools for PDFs, images, video, audio, data and text. Files are processed on your own device.",
+  manifest: `${base}/manifest.webmanifest`,
+  icons: { icon: `${base}/icon.svg` },
+  openGraph: { title: siteName, description: tagline, siteName },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${geist.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="font-sans antialiased">
+        <AppShell>{children}</AppShell>
+      </body>
+    </html>
+  );
+}
