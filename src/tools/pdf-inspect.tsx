@@ -206,10 +206,13 @@ const tools = [
     async run({ files: [file] }) {
       const { doc, close } = await openForReading(file);
       try {
-        const found: any = await doc.getAttachments();
-        const list: any[] = found ? (found instanceof Map ? [...found.values()] : Object.values(found)) : [];
-        const files = list.filter((a) => a.content?.length).map((a) => ({ name: String(a.filename || "attachment").replace(/[/\\]/g, "_"), blob: bytesBlob(a.content, "application/octet-stream") }));
-        return files.length ? { files, note: `${files.length} attachments. Open unfamiliar files with care.` } : { note: "This PDF has no attached files." };
+        const files: Output[] = [];
+        for (const [id, item] of (await doc.getAttachments()) ?? []) {
+          // pdf.js lists attachments first and only reads their bytes when asked.
+          const content = item.content ?? (await doc.getAttachmentContent(id));
+          if (content) files.push({ name: String(item.filename || "attachment").replace(/[/\\]/g, "_"), blob: bytesBlob(content as Uint8Array<ArrayBuffer>, "application/octet-stream") });
+        }
+        return files.length ? { files, note: `${plural(files.length, "attachment")}. Open unfamiliar files with care.` } : { note: "This PDF has no attached files." };
       } finally {
         await close();
       }
@@ -243,8 +246,9 @@ const tools = [
         const dict = dictOf(o);
         if (!dict) continue;
         if (name(dict.get(key("Subtype"))) === "Image") add(dict.get(key("ColorSpace")));
-        const spaces = dict.lookupMaybe(key("ColorSpace"), PDFDict);
-        spaces?.keys().forEach((k) => add(spaces.get(k)));
+        // /ColorSpace is a table of spaces in page resources, but a single name or array on images and shadings.
+        const spaces = dict.lookup(key("ColorSpace"));
+        if (spaces instanceof PDFDict) spaces.keys().forEach((k) => add(spaces.get(k)));
         const group = name(dict.get(key("S"))) === "Transparency" ? dict.get(key("CS")) : undefined;
         add(group);
       }
@@ -309,7 +313,7 @@ const tools = [
       const count = (t: string) => (t.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? []).length;
       const total = pages.reduce((s, p) => s + count(p), 0);
       if (!total) throw new Error("No text found. The pages are probably scans.");
-      return { node: <ReportTable head={["Page", "Words", "Characters"]} rows={pages.map((p, i) => [i + 1, count(p), p.length])} note={`${total} words · about ${Math.max(1, Math.round(total / 230))} minutes to read`} /> };
+      return { node: <ReportTable head={["Page", "Words", "Characters"]} rows={pages.map((p, i) => [i + 1, count(p), p.length])} note={`${plural(total, "word")} · about ${plural(Math.max(1, Math.round(total / 230)), "minute")} to read`} /> };
     },
   }),
 ];

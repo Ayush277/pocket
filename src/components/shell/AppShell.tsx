@@ -64,11 +64,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       <a href="#content" className="btn sr-only focus:not-sr-only focus:!fixed focus:left-2 focus:top-2 focus:z-50">Skip to content</a>
+      <span aria-hidden className="ambient" />
       <Commands />
       <Offline />
       <SmoothScroll />
       <PageEffects />
-      <aside aria-label="Main navigation" className={`sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-background transition-[width] duration-300 lg:flex ${collapsed ? "lg:w-[4.25rem]" : ""}`}>
+      <aside aria-label="Main navigation" className={`sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r glass !bg-card/35 transition-[width] duration-300 lg:flex ${collapsed ? "lg:w-[4.25rem]" : ""}`}>
         <div className="flex h-16 items-center justify-between gap-2 border-b px-4">
           <Link href="/" aria-label="Pocket home" className={collapsed ? "hidden" : ""}><Logo /></Link>
           <button type="button" onClick={() => update(() => ({ collapsed: !collapsed }))} aria-expanded={!collapsed} aria-label="Collapse sidebar" className={`rounded-md p-1.5 text-muted-foreground hover:bg-accent ${collapsed ? "mx-auto" : ""}`}>
@@ -105,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-background/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b glass !bg-background/55 px-4 pt-[env(safe-area-inset-top)]">
           <Link href="/" aria-label="Pocket home" className="shrink-0 lg:hidden"><Logo compact={path !== "/"} /></Link>
           <p key={title} className={`slide-in min-w-0 flex-1 truncate text-sm font-medium ${path === "/" ? "max-lg:sr-only max-lg:!flex-none" : ""}`}>{title}</p>
           {path === "/" && <span aria-hidden className="flex-1 lg:hidden" />}

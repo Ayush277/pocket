@@ -19,7 +19,7 @@ export const pdfFile = async (name: string, blocks: Block[]): Promise<Output> =>
 /** One item per line, with fields separated by commas. */
 const items = (values: Values, columns: string[]) => {
   if (!String(values.items).trim()) throw new Error(`Add at least one line: ${columns.join(", ")}.`);
-  return parseTable(`${columns.join(",")}\n${values.items}`).rows;
+  return parseTable(`${columns.join(",")}\n${values.items}`).rows.map((r) => r.map((c) => c.trim()));
 };
 const number = (s: string, what: string) => {
   const n = asNumber(s);

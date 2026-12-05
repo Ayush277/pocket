@@ -8,7 +8,7 @@ export function parseTable(text: string): Table {
   if (!head) throw new Error("There is no data.");
   const width = rows.reduce((n, r) => Math.max(n, r.length), head.length);
   const pad = (r: string[]) => Array.from({ length: width }, (_, i) => r[i] ?? "");
-  return { head: pad(head).map((h, i) => h || `Column ${i + 1}`), rows: rows.map(pad) };
+  return { head: pad(head).map((h, i) => h.trim() || `Column ${i + 1}`), rows: rows.map(pad) };
 }
 
 export async function readTable(file: File) {

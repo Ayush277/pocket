@@ -119,7 +119,7 @@ export function Guide({ takesFiles, children }: { takesFiles: boolean; children:
                 return (
                   <li key={key} aria-current={i === at ? "step" : undefined} className="relative flex flex-col items-center gap-1.5">
                     {i > 0 && <span aria-hidden className="absolute right-1/2 top-4 h-0.5 w-full bg-border"><span className="step-line" style={{ transform: `scaleX(${i <= at ? 1 : 0})` }} /></span>}
-                    <span className={`relative grid size-8 place-items-center rounded-full border transition duration-300 ${i === at ? "scale-110 border-brand bg-brand text-black" : done ? "border-brand bg-card text-brand" : "bg-card text-muted-foreground"}`}>
+                    <span className={`relative grid size-8 place-items-center rounded-full border transition duration-300 ${i === at ? "scale-110 border-brand bg-brand text-brand-foreground" : done ? "border-brand bg-card text-brand" : "bg-card text-muted-foreground"}`}>
                       {done ? <Check key="done" className="pop size-4" /> : <Icon className="size-4" />}
                     </span>
                     <span className={`text-[11px] ${i === at ? "font-semibold" : "text-muted-foreground"}`}>{t(key)}</span>
@@ -143,7 +143,7 @@ export function Guide({ takesFiles, children }: { takesFiles: boolean; children:
 
       {guide && away && stage !== "busy" && stage !== "use" && (
         <div className="pop fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 rounded-2xl border bg-card/90 p-2 pl-3 shadow-2xl backdrop-blur-xl lg:bottom-6">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-black">{at + 1}</span>
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-brand-foreground">{at + 1}</span>
           <p className="min-w-0 flex-1 truncate text-sm">{t(hint)}</p>
           <button type="button" onClick={act} className="btn btn-primary shrink-0">{label} <ArrowRight className="size-4" /></button>
         </div>

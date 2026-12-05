@@ -17,5 +17,6 @@ export const redactions: [string, string, RegExp][] = [
   ["card", "Card-like numbers", /\b(?:\d[ -]?){12,18}\d\b/g],
   ["phone", "Phone numbers", /(?<![\w])\+?\d[\d ().-]{7,}\d(?![\w])/g],
   ["ip", "IP addresses", /\b(?:\d{1,3}\.){3}\d{1,3}\b/g],
-  ["url", "Links", /\bhttps?:\/\/\S+/g],
+  // The last character may not be punctuation, so a closing bracket or full stop after a link is left alone.
+  ["url", "Links", /\bhttps?:\/\/[^\s<>"]*[^\s<>"'.,;:!?)\]}]/g],
 ];
