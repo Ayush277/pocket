@@ -60,7 +60,11 @@ Made for phones first: a thumb-reach dock, a swipeable tool menu, and an animate
 - Office conversions keep text and tables, not the exact layout.
 - Video and audio tools need a browser with WebCodecs. Large files can run out of memory.
 - Peer-to-peer tools exchange a connection code by hand, and may fail on strict networks.
-- Donations and sponsor slots are marked "Upcoming".
+- Sponsor slots are marked "Upcoming".
+
+## Support
+
+If Pocket is useful to you, you can [buy me a tea](https://buymeatea.in/ayushkr27).
 
 ## Adding a tool
 
