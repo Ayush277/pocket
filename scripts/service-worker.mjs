@@ -34,22 +34,28 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || url.origin !== location.origin || !url.pathname.startsWith(BASE + "/")) return;
   // A worker takes its address from the response. A copy without one keeps the "#params" the bundler passes in.
   const keep = (response) => (e.request.destination === "worker" ? new Response(response.body, response) : response);
+  // Pages come from the network first, so an update shows on the next visit.
+  // The saved copy answers when offline, when the server fails or after four slow seconds.
+  if (e.request.mode === "navigate") {
+    e.respondWith(caches.open(CACHE).then(async (cache) => {
+      const saved = await cache.match(url.pathname.replace(/\\/?$/, "/"), { ignoreVary: true });
+      const network = fetch(e.request);
+      if (!saved) return network.catch(async (error) => {
+        const missing = await cache.match(BASE + "/404.html");
+        if (missing) return missing;
+        throw error;
+      });
+      const slow = new Promise((resolve) => setTimeout(resolve, 4000, saved));
+      return Promise.race([network.then((response) => (response.status >= 500 ? saved : response), () => saved), slow]);
+    }));
+    return;
+  }
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const hit = await caches.match(e.request, { ignoreSearch: true, ignoreVary: true });
     if (hit) return keep(hit);
-    try {
-      const response = await fetch(e.request);
-      if (response.status === 200 && /\\/(vendor|_next)\\//.test(url.pathname)) (await caches.open(HEAVY)).put(e.request, response.clone());
-      return keep(response);
-    } catch (error) {
-      if (e.request.mode === "navigate") {
-        const page = await cache.match(url.pathname.replace(/\\/?$/, "/"));
-        if (page) return page;
-        const missing = await cache.match(BASE + "/404.html");
-        if (missing) return missing;
-      }
-      throw error;
-    }
+    const response = await fetch(e.request);
+    if (response.status === 200 && /\\/(vendor|_next)\\//.test(url.pathname)) (await caches.open(HEAVY)).put(e.request, response.clone());
+    return keep(response);
   }));
 });
 `,

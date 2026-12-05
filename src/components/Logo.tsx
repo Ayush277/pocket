@@ -1,4 +1,4 @@
-/** The mark: a P whose counter is cut in the shape of a pocket. public/icon.svg draws the same shape. */
+/** The mark: a P whose counter is cut in the shape of a pocket. public/pocket-icon.svg draws the same shape. */
 export function Mark({ className = "size-10" }: { className?: string }) {
   return (
     <span aria-hidden className={`mark grid shrink-0 place-items-center ${className}`}>
