@@ -206,20 +206,24 @@ const tools = [
     return doc;
   }, lost),
   single("rotate-by-any-angle", "Rotate", "tilted", [{ key: "angle", label: "Angle (degrees, clockwise)", type: "number", value: 2, min: -359, max: 359, step: 0.5 }], async (source, { values }) => {
+    // Each page is first redrawn upright in a scratch document, then placed once, tilted.
+    const flat = await PDFDocument.create();
+    for (const item of await embedUpright(flat, source.getPages())) {
+      const sheet = flat.addPage([item.width, item.height]);
+      // A blank page draws nothing, and a page with no content stream cannot be embedded.
+      sheet.pushOperators(pushGraphicsState(), popGraphicsState());
+      item.draw(sheet, 0, 0, item.width, item.height);
+    }
     const doc = await PDFDocument.create();
     const turn = (-num(values.angle, 0) * Math.PI) / 180;
-    for (const item of await embedUpright(doc, source.getPages())) {
-      const flat = await PDFDocument.create();
-      item.draw(flat.addPage([item.width, item.height]), 0, 0, item.width, item.height);
-      const bytes = await flat.save();
-      const [embedded] = await doc.embedPdf(bytes);
-      const cos = Math.cos(turn);
-      const sin = Math.sin(turn);
-      const width = Math.abs(item.width * cos) + Math.abs(item.height * sin);
-      const height = Math.abs(item.width * sin) + Math.abs(item.height * cos);
-      doc.addPage([width, height]).drawPage(embedded, {
-        x: width / 2 - (item.width / 2) * cos + (item.height / 2) * sin,
-        y: height / 2 - (item.width / 2) * sin - (item.height / 2) * cos,
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    for (const upright of await doc.embedPdf(await flat.save(), flat.getPageIndices())) {
+      const width = Math.abs(upright.width * cos) + Math.abs(upright.height * sin);
+      const height = Math.abs(upright.width * sin) + Math.abs(upright.height * cos);
+      doc.addPage([width, height]).drawPage(upright, {
+        x: width / 2 - (upright.width / 2) * cos + (upright.height / 2) * sin,
+        y: height / 2 - (upright.width / 2) * sin - (upright.height / 2) * cos,
         rotate: degrees((turn * 180) / Math.PI),
       });
     }

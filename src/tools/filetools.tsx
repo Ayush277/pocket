@@ -10,6 +10,17 @@ const signatures: [string, number, string][] = [
   ["WebP image", 8, "57454250"], ["WAV audio", 8, "57415645"], ["Ogg media", 0, "4f676753"], ["WebM or MKV video", 0, "1a45dfa3"], ["7-Zip archive", 0, "377abcaf"],
 ];
 
+/** Text has no signature of its own, so it is recognised by decoding cleanly and holding no control bytes. */
+function looksLikeText(bytes: Uint8Array) {
+  if (!bytes.length || bytes.some((c) => c < 32 && c !== 9 && c !== 10 && c !== 12 && c !== 13)) return false;
+  try {
+    new TextDecoder("utf-8", { fatal: true }).decode(bytes, { stream: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 
 export default Object.fromEntries([
@@ -32,7 +43,7 @@ export default Object.fromEntries([
       if (file.size > 500 * 1024 * 1024) throw new Error("Files up to 500 MB can be inspected.");
       const buffer = await file.arrayBuffer();
       const head = new Uint8Array(buffer.slice(0, 256));
-      const found = signatures.find(([, at, sig]) => hex(head.subarray(at, at + sig.length / 2)) === sig)?.[0];
+      const found = signatures.find(([, at, sig]) => hex(head.subarray(at, at + sig.length / 2)) === sig)?.[0] ?? (looksLikeText(new Uint8Array(buffer.slice(0, 4096))) ? "Plain text (UTF-8)" : undefined);
       const digest = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", buffer)));
       const dump = Array.from({ length: Math.ceil(head.length / 16) }, (_, i) => {
         const row = head.subarray(i * 16, i * 16 + 16);

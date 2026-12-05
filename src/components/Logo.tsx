@@ -1,15 +1,9 @@
-/** The mark: a page tucked into a stitched pocket. public/icon.svg draws the same shape. */
+/** The mark: a P whose counter is cut in the shape of a pocket. public/icon.svg draws the same shape. */
 export function Mark({ className = "size-10" }: { className?: string }) {
   return (
     <span aria-hidden className={`mark grid shrink-0 place-items-center ${className}`}>
       <svg viewBox="0 0 64 64" className="size-full">
-        <rect x="21" y="9" width="21" height="26" rx="4" fill="#fff" opacity=".5" transform="rotate(-11 31.5 22)" />
-        <g className="mark-page">
-          <rect x="24" y="11" width="21" height="26" rx="4" fill="#fff" opacity=".85" transform="rotate(8 34.5 24)" />
-          <path d="M30 16.500h10M29.500 21h7" fill="none" stroke="#f0552f" strokeWidth="2.200" strokeLinecap="round" transform="rotate(8 34.5 24)" />
-        </g>
-        <path d="M12 28a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v13.500a4 4 0 0 1-1.800 3.300L34.200 55a4 4 0 0 1-4.400 0L13.800 44.800A4 4 0 0 1 12 41.500z" fill="#fff" />
-        <path d="M17.500 31v9.500L32 49.800l14.500-9.300V31" fill="none" stroke="#f0552f" strokeWidth="2.200" strokeLinecap="round" strokeDasharray="3.200 4.200" />
+        <path fill="#fff" fillRule="evenodd" d="M19 14h16c9.400 0 16 6.400 16 15s-6.600 15-16 15h-6v7H19zM29 23v7.200c0 .8.400 1.500 1.100 1.900L35 35l4.900-2.900c.7-.4 1.100-1.100 1.100-1.900V23z" />
       </svg>
     </span>
   );
@@ -17,12 +11,12 @@ export function Mark({ className = "size-10" }: { className?: string }) {
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="logo flex items-center gap-2.5">
+    <span className="flex items-center gap-2.5">
       <Mark className={compact ? "size-9" : "size-10"} />
       {!compact && (
-        <span className="flex flex-col">
-          <span className="logo-name text-[1.55rem] font-extrabold leading-none tracking-[-0.045em]">Pocket</span>
-          <span className="mt-1 font-mono text-[9px] uppercase leading-none tracking-[0.24em] text-muted-foreground">Local toolbox</span>
+        <span className="flex flex-col gap-1">
+          <span className="text-[1.3rem] font-bold leading-none tracking-[-0.025em]">Pocket</span>
+          <span className="text-[11px] leading-none text-muted-foreground">Private file tools</span>
         </span>
       )}
     </span>

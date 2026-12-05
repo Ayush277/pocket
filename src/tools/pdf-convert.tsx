@@ -3,12 +3,12 @@
 import DOMPurify from "dompurify";
 import { marked } from "marked";
 import type { Option } from "@/components/tool/Runner";
-import { encode, makeCanvas } from "@/lib/canvas";
+import { encode, makeCanvas, textImage } from "@/lib/canvas";
 import { baseName, textBlob, plural } from "@/lib/files";
 import { flowToPdf, htmlToBlocks, textToBlocks, type Block, type FlowOptions } from "@/lib/flow";
 import { officeToBlocks, openZip, tags, writeDocx, type Paragraph } from "@/lib/office";
 import { loadPdf, openForReading, pdfBlob, renderPage, type Reader } from "@/lib/pdf";
-import { paperOptions, type Paper } from "@/lib/pdf-layout";
+import { canEncode, paperOptions, type Paper } from "@/lib/pdf-layout";
 import { pageLines, paragraphs } from "@/lib/pdf-text";
 import { define } from "./define";
 
@@ -47,7 +47,7 @@ const fromText = (slug: string, label: string, sample: string, kinds: string[], 
     },
   });
 
-/** Slides are drawn from their text boxes and pictures; themes, charts and effects are not reproduced. */
+/** Slides are rebuilt from their text boxes and pictures; themes, charts and effects are not reproduced. */
 async function slides(file: File, progress: (m: string) => void) {
   const zip = await openZip(file);
   const list = zip.names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => Number(a.match(/\d+(?=\.xml)/)) - Number(b.match(/\d+(?=\.xml)/)));
@@ -56,17 +56,17 @@ async function slides(file: File, progress: (m: string) => void) {
   const EMU = 12700;
   const width = Number(size?.getAttribute("cx") ?? 9144000) / EMU;
   const height = Number(size?.getAttribute("cy") ?? 6858000) / EMU;
-  const { PDFDocument } = await import("@cantoo/pdf-lib");
+  const { PDFDocument, rgb, StandardFonts } = await import("@cantoo/pdf-lib");
   const doc = await PDFDocument.create();
-  const scale = 2;
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const heavy = await doc.embedFont(StandardFonts.HelveticaBold);
+  const ink = rgb(0.07, 0.07, 0.07);
+  const png = async (canvas: HTMLCanvasElement) => doc.embedPng(new Uint8Array(await (await encode(canvas, "image/png")).arrayBuffer()));
   for (const [i, path] of list.entries()) {
     progress(`Slide ${i + 1} of ${list.length}`);
     const slide = zip.xml(path)!;
     const rels = new Map(tags(zip.xml(path.replace("slides/", "slides/_rels/") + ".rels"), "Relationship").map((r) => [r.getAttribute("Id"), r.getAttribute("Target") ?? ""]));
-    const { canvas, ctx } = makeCanvas(width * scale, height * scale);
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.scale(scale, scale);
+    const page = doc.addPage([width, height]);
     let flowY = 40;
     for (const shape of [...slide.getElementsByTagName("*")].filter((e) => e.tagName === "p:sp" || e.tagName === "p:pic")) {
       const off = tags(shape, "a:off")[0];
@@ -77,10 +77,19 @@ async function slides(file: File, progress: (m: string) => void) {
       const h = ext ? Number(ext.getAttribute("cy")) / EMU : 0;
       if (shape.tagName === "p:pic") {
         const target = rels.get(tags(shape, "a:blip")[0]?.getAttribute("r:embed") ?? "");
-        const bytes = target && zip.bytes(`ppt/${target.replace(/^(\.\.\/|\/ppt\/)/, "")}`);
+        const bytes = target ? (zip.bytes(`ppt/${target.replace(/^(\.\.\/|\/ppt\/)/, "")}`) as Uint8Array<ArrayBuffer> | undefined) : undefined;
         if (!bytes) continue;
         try {
-          ctx.drawImage(await createImageBitmap(new Blob([bytes as Uint8Array<ArrayBuffer>])), x, y, w, h || w);
+          let picture;
+          if (/\.jpe?g$/i.test(target!)) picture = await doc.embedJpg(bytes);
+          else {
+            const bitmap = await createImageBitmap(new Blob([bytes]));
+            const { canvas, ctx } = makeCanvas(bitmap.width, bitmap.height);
+            ctx.drawImage(bitmap, 0, 0);
+            picture = await png(canvas);
+          }
+          const tall = h || (w * picture.height) / picture.width;
+          page.drawImage(picture, { x, y: height - y - tall, width: w, height: tall });
         } catch {
           // Vector formats such as EMF cannot be decoded by the browser.
         }
@@ -89,27 +98,42 @@ async function slides(file: File, progress: (m: string) => void) {
       const title = tags(shape, "p:ph").some((p) => /title/i.test(p.getAttribute("type") ?? ""));
       let lineY = y + 4;
       for (const paragraph of tags(shape, "a:p")) {
-        const text = tags(paragraph, "a:t").map((t) => t.textContent).join("");
         const props = tags(paragraph, "a:rPr")[0];
-        const font = Number(props?.getAttribute("sz") ?? (title ? 3200 : 1800)) / 100;
-        ctx.font = `${title || props?.getAttribute("b") === "1" ? "bold " : ""}${font}px sans-serif`;
-        ctx.fillStyle = "#111";
-        ctx.textBaseline = "top";
-        let line = "";
-        for (const word of text.split(" ")) {
-          if (line && ctx.measureText(`${line} ${word}`).width > w - 12) {
-            ctx.fillText(line, x + 6, lineY);
-            lineY += font * 1.25;
-            line = word;
-          } else line = line ? `${line} ${word}` : word;
+        const points = Number(props?.getAttribute("sz") ?? (title ? 3200 : 1800)) / 100;
+        const font = title || props?.getAttribute("b") === "1" ? heavy : regular;
+        const align = tags(paragraph, "a:pPr")[0]?.getAttribute("algn");
+        const space = font.widthOfTextAtSize(" ", points);
+        // Words the built-in font cannot encode (other scripts, emoji) are placed as pictures.
+        const words = await Promise.all(
+          tags(paragraph, "a:t").map((t) => t.textContent).join("").split(/\s+/).filter(Boolean).map(async (text) => {
+            if (canEncode(font, text)) return { width: font.widthOfTextAtSize(text, points), draw: (at: number, base: number) => page.drawText(text, { x: at, y: base, size: points, font, color: ink }) };
+            const picture = await png(textImage(text, 48, "#111111"));
+            const wide = (picture.width / 48) * points;
+            return { width: wide - 0.4 * points, draw: (at: number, base: number) => page.drawImage(picture, { x: at - 0.2 * points, y: base - 0.4 * points, width: wide, height: points * 1.3 }) };
+          }),
+        );
+        const lines: (typeof words)[] = [[]];
+        let used = 0;
+        for (const word of words) {
+          if (lines.at(-1)!.length && used + space + word.width > w - 12) {
+            lines.push([]);
+            used = 0;
+          }
+          used += (lines.at(-1)!.length ? space : 0) + word.width;
+          lines.at(-1)!.push(word);
         }
-        ctx.fillText(line, x + 6, lineY);
-        lineY += font * 1.25;
+        for (const line of lines) {
+          const long = line.reduce((sum, word) => sum + word.width, 0) + space * Math.max(0, line.length - 1);
+          let at = x + 6 + (align === "ctr" ? Math.max(0, w - 12 - long) / 2 : align === "r" ? Math.max(0, w - 12 - long) : 0);
+          for (const word of line) {
+            word.draw(at, height - lineY - points * 0.85);
+            at += word.width + space;
+          }
+          lineY += points * 1.25;
+        }
       }
       flowY = Math.max(flowY, lineY + 8);
     }
-    const jpg = await doc.embedJpg(new Uint8Array(await (await encode(canvas, "image/jpeg", 0.9)).arrayBuffer()));
-    doc.addPage([width, height]).drawImage(jpg, { x: 0, y: 0, width, height });
   }
   return doc;
 }
@@ -191,10 +215,10 @@ const tools = [
     slug: "powerpoint-to-pdf",
     files: { kinds: ["any"], title: "Drop a presentation (.pptx)" },
     action: "Convert",
-    note: "Slides keep their text boxes and pictures. Themes, shapes, charts and effects are not reproduced.",
+    note: "Slides keep their text boxes and pictures, and text stays selectable. Themes, shapes, charts and effects are not reproduced.",
     async run({ files: [file], progress }) {
       const doc = await slides(file, progress);
-      return { files: [{ name: `${baseName(file.name)}.pdf`, blob: await pdfBlob(doc) }], note: `${doc.getPageCount()} slides` };
+      return { files: [{ name: `${baseName(file.name)}.pdf`, blob: await pdfBlob(doc) }], note: plural(doc.getPageCount(), "slide") };
     },
   }),
   define({

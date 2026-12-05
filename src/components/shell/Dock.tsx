@@ -49,7 +49,7 @@ export function Dock() {
   return (
     <>
       <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:hidden">
-        <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1 rounded-2xl border bg-card/80 p-1.5 shadow-2xl backdrop-blur-xl">
+        <div className="mx-auto grid max-w-md grid-cols-5 items-center gap-1 rounded-2xl border glass !bg-card/85 p-1.5 shadow-2xl">
           {tab("/", "home", House)}
           <button type="button" onClick={openMenu} aria-haspopup="dialog" className="dock-item">
             <LayoutGrid className="size-5" aria-hidden />
@@ -75,7 +75,7 @@ export function Dock() {
           initial={{ y: "100%" }}
           animate={{ y: 0 }}
           transition={{ type: "spring", stiffness: 320, damping: 34 }}
-          className="flex max-h-[85dvh] flex-col rounded-t-3xl border-t bg-card"
+          className="glass flex max-h-[85dvh] flex-col rounded-t-3xl border-t !bg-card/90"
         >
           <div onPointerDown={(e) => drag.start(e)} className="touch-none px-5 pb-2 pt-3">
             <span aria-hidden className="mx-auto block h-1.5 w-12 rounded-full bg-muted-foreground/30" />

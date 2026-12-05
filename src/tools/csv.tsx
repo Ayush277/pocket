@@ -86,13 +86,20 @@ export function CsvStudio() {
 
 export function CsvCharts() {
   const { table, zone } = useTable("csv-charts");
-  const [label, setLabel] = useState(0);
-  const [value, setValue] = useState(1);
+  const [label, setLabel] = useState<number>();
+  const [value, setValue] = useState<number>();
   const [type, setType] = useState("bar");
   if (!table) return <div className="space-y-4">{zone}</div>;
 
-  const l = Math.min(label, table.head.length - 1);
-  const v = Math.min(value, table.head.length - 1);
+  // Until a column is picked, chart the first column of numbers against the first column of words.
+  const numeric = table.head.map((_, i) => {
+    const cells = table.rows.map((r) => r[i].replace(/[,\s]/g, "")).filter(Boolean);
+    return cells.length > 0 && cells.filter((c) => Number.isFinite(Number(c))).length >= cells.length * 0.8;
+  });
+  const last = table.head.length - 1;
+  const l = Math.min(label ?? Math.max(0, numeric.indexOf(false)), last);
+  const found = numeric.findIndex((yes, i) => yes && i !== l);
+  const v = Math.min(value ?? (found < 0 ? 1 : found), last);
   const data = table.rows
     .map((r) => ({ label: r[l], value: Number(r[v].replace(/[,\s]/g, "") || NaN) }))
     .filter((d) => Number.isFinite(d.value))

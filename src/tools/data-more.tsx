@@ -253,7 +253,8 @@ export default {
         const at = column(t.head, String(values.column));
         const by = String(values.by).replace(/\\t/g, "\t");
         if (!by) throw new Error("Enter the character to split at.");
-        const parts = t.rows.map((r) => r[at].split(by));
+        // Splitting at spaces treats a run of them as one, so padding never makes empty columns.
+        const parts = t.rows.map((r) => (by.trim() ? r[at].split(by).map((p) => p.trim()) : r[at].trim().split(by === " " ? /\s+/ : by)));
         const count = Math.min(20, parts.reduce((n, p) => Math.max(n, p.length), 1));
         const names = String(values.names).split(",").map((s) => s.trim());
         const added = Array.from({ length: count }, (_, i) => names[i] || `${t.head[at]} ${i + 1}`);
@@ -274,16 +275,23 @@ export default {
           return { text: JSON.stringify(t.rows.map((r) => Object.fromEntries(t.head.map((h, i) => [h, r[i]]))), null, 2), textName: "data.json" };
         }
         const data = parseJson(text);
-        const list = Array.isArray(data) ? data : [data];
+        let list = Array.isArray(data) ? data : [data];
         if (values.to === "yaml") return { text: stringify(data), textName: "data.yaml" };
         if (values.to === "xml") return { text: `<?xml version="1.0" encoding="UTF-8"?>\n${toXml(Array.isArray(data) ? { item: data } : data, "root")}`, textName: "data.xml" };
         if (values.to === "ts") return { text: types(data), textName: "types.ts" };
         if (values.to === "lines") return { text: list.map((x) => JSON.stringify(x)).join("\n"), textName: "data.jsonl" };
+        // A response such as {"users": [...], "total": 2} means the list inside it, not one very wide row.
+        let from = "";
+        if (!Array.isArray(data) && data && typeof data === "object") {
+          const inside = Object.entries(data).filter(([, v]) => Array.isArray(v) && v.length && v.every((x) => x && typeof x === "object" && !Array.isArray(x)));
+          if (inside.length === 1) [from, list] = inside[0] as [string, unknown[]];
+        }
         const records = list.map((x) => flat(x));
         const head = [...new Set(records.flatMap(Object.keys))];
         const csvText = toCsv({ head, rows: records.map((r) => head.map((h) => r[h] ?? "")) });
-        if (values.to === "tsv") return { text: [head, ...records.map((r) => head.map((h) => (r[h] ?? "").replace(/[\t\n]/g, " ")))].map((r) => r.join("\t")).join("\n"), textName: "data.tsv" };
-        return { text: csvText, textName: "data.csv" };
+        const note = from ? `Rows come from "${from}". Other top-level values are not included.` : undefined;
+        if (values.to === "tsv") return { text: [head, ...records.map((r) => head.map((h) => (r[h] ?? "").replace(/[\t\n]/g, " ")))].map((r) => r.join("\t")).join("\n"), textName: "data.tsv", note };
+        return { text: csvText, textName: "data.csv", note };
       },
     }),
   ]),

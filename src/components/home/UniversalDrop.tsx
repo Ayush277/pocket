@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DropZone } from "@/components/tool/DropZone";
-import { BorderBeam } from "@/components/vengeance/border-beam";
 import { hold } from "@/lib/bus";
 import { T } from "@/lib/i18n";
 import { formatBytes, kindOf } from "@/lib/files";
@@ -19,10 +18,7 @@ export function UniversalDrop() {
     : [];
   return (
     <div className="mt-6 sm:mt-8">
-      <div className="relative rounded-2xl">
-        <DropZone kinds={["any"]} multiple title={<T k="drop" />} hint={<T k="dropHint" />} onPick={setFiles} />
-        <BorderBeam />
-      </div>
+      <DropZone kinds={["any"]} multiple title={<T k="drop" />} hint={<T k="dropHint" />} onPick={setFiles} />
       {files.length > 0 && (
         <div className="card pop mt-4 p-4" aria-live="polite">
           <p className="font-bold">

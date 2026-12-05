@@ -95,6 +95,7 @@ const specs = [
     files: { kinds: ["image"], title: "Drop an animated GIF" },
     action: "Extract frames",
     async run({ files: [file], progress }) {
+      if ((await file.slice(0, 4).text()) !== "GIF8") throw new Error("This is not a GIF. Choose a .gif file.");
       const { parseGIF, decompressFrames } = await import("gifuct-js");
       let frames;
       let gif;

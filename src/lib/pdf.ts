@@ -35,6 +35,16 @@ export const pickPages = (input: string, count: number) => [...new Set(parseRang
 export async function copyOf(source: PDFDocument, indexes: number[]) {
   const doc = await PDFDocument.create();
   (await doc.copyPages(source, indexes)).forEach((p) => doc.addPage(p));
+  // The copy keeps the original's name and author.
+  try {
+    const [title, author, subject, keywords] = [source.getTitle(), source.getAuthor(), source.getSubject(), source.getKeywords()];
+    if (title) doc.setTitle(title);
+    if (author) doc.setAuthor(author);
+    if (subject) doc.setSubject(subject);
+    if (keywords) doc.setKeywords([keywords]);
+  } catch {
+    // Badly formed document details are not worth failing the whole job for.
+  }
   return doc;
 }
 
