@@ -19,9 +19,14 @@ export const metadata: Metadata = {
   title: { default: `${siteName}: ${tagline}`, template: `%s | ${siteName}` },
   description: "Browser tools for PDFs, images, video, audio, data and text. Files are processed on your own device.",
   manifest: `${base}/manifest.webmanifest`,
-  icons: { icon: `${base}/icon.svg`, apple: `${base}/icon-180.png` },
+  // A new logo needs new file names: browsers hold on to tab icons by address for a long time.
+  icons: {
+    icon: [{ url: `${base}/favicon.ico`, sizes: "48x48" }, { url: `${base}/pocket-icon.svg`, type: "image/svg+xml" }],
+    apple: `${base}/apple-touch-icon.png`,
+  },
   appleWebApp: { capable: true, title: siteName, statusBarStyle: "default" },
-  openGraph: { title: siteName, description: tagline, siteName },
+  openGraph: { title: siteName, description: tagline, siteName, images: [{ url: `${base}/pocket-share.png`, width: 1200, height: 630, alt: `${siteName}: private file tools` }] },
+  twitter: { card: "summary_large_image", images: [`${base}/pocket-share.png`] },
 };
 
 export const viewport: Viewport = {
